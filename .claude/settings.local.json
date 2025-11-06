@@ -1,33 +1,10 @@
 {
   "permissions": {
     "allow": [
-      "Bash(dir:*)",
-      "Bash(npm create:*)",
-      "Bash(npm install)",
-      "Bash(npm install:*)",
-      "Bash(copy:*)",
-      "Bash(npm run dev:*)",
-      "Bash(if exist work-instructions-generator rmdir /s /q work-instructions-generator)",
-      "Bash(python:*)",
-      "Bash(ls:*)",
-      "Bash(pip install:*)",
-      "Bash(test:*)",
-      "Bash(cat:*)",
-      "Bash(work-instructions-django-envScriptspip.exe install django pillow openpyxl)",
-      "Bash(work-instructions-django-env/Scripts/pip.exe install:*)",
-      "Bash(work-instructions-django-env/Scripts/django-admin.exe:*)",
-      "Bash(../work-instructions-django-env/Scripts/python.exe:*)",
-      "Bash(if not exist uploads mkdir uploads)",
-      "Bash(if not exist generated mkdir generated)",
-      "Bash(find:*)",
-      "Bash(tree:*)",
-      "Bash(nul)",
-      "Bash(wc:*)",
-      "Bash(tail:*)",
-      "Bash(python3:*)",
-      "Bash(unzip:*)",
-      "Bash(if exist nul del nul)",
-      "Bash(git add:*)"
+      "Bash(timeout /t 3)",
+      "Bash(ping:*)",
+      "Bash(git restore:*)",
+      "Bash(git commit:*)"
     ],
     "deny": [],
     "ask": []
