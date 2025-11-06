@@ -135,6 +135,10 @@ WI_AUTOSAVE_INTERVAL = 30  # seconds
 WI_SESSION_TIMEOUT_HOURS = 24
 WI_MAX_UPLOAD_SIZE_MB = 50
 
+# Django upload limits (for base64 canvas images that exceed default 2.5MB limit)
+DATA_UPLOAD_MAX_MEMORY_SIZE = 52428800  # 50 MB in bytes
+FILE_UPLOAD_MAX_MEMORY_SIZE = 52428800  # 50 MB in bytes
+
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 

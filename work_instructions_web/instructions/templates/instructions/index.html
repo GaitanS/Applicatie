@@ -1932,7 +1932,7 @@
                 <div class="upload-section">
                     <input type="file" id="image-upload" accept="image/*" style="display: none;" onchange="handleImageUpload(event)">
                     <button class="upload-btn" onclick="document.getElementById('image-upload').click()">
-                        <i class="fas fa-upload"></i> Upload Image
+                        <i class="fas fa-upload"></i> Încarcă Imagine
                     </button>
                 </div>
             </div>
@@ -2470,6 +2470,14 @@
                     }
                 });
 
+                // Save state after free-hand drawing (pen mode) is completed
+                fabricCanvas.on('path:created', () => {
+                    if (!isUndoRedoAction) {
+                        saveState();
+                        updateCurrentStep();
+                    }
+                });
+
                 // Mouse wheel zoom
                 fabricCanvas.on('mouse:wheel', (opt) => {
                     const delta = opt.e.deltaY;
@@ -2558,9 +2566,17 @@
             fabricCanvas.requestRenderAll();
         }
 
-        function handleImageUpload(event) {
+        async function handleImageUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
+
+            // Auto-create first step if no steps exist
+            if (!workInstructionData.steps || workInstructionData.steps.length === 0) {
+                console.log('No steps exist, creating first step automatically...');
+                await addStep();
+                // Wait for step creation and UI update
+                await new Promise(resolve => setTimeout(resolve, 150));
+            }
 
             const reader = new FileReader();
             reader.onload = function(e) {
