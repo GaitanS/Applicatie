@@ -385,7 +385,7 @@ class ExcelService:
 
             # Load template
             wb = load_workbook(self.template_path)
-            ws = wb.active
+            ws = wb.active  # First sheet (main work instruction)
 
             # Configure page setup for A4 printing
             self.configure_page_setup(ws)
@@ -408,6 +408,37 @@ class ExcelService:
             self._write_to_cell(ws, 'I220', gi.verificat_de)     # Verificat de
             self._write_to_cell(ws, 'Q220', gi.aprobat_de)       # Aprobat de
             self._write_to_cell(ws, 'Y220', gi.avizat_ehs)       # Avizat EHS
+
+            # Populate revision history on second sheet (if it exists)
+            if len(wb.worksheets) >= 2:
+                ws_history = wb.worksheets[1]  # Second sheet
+
+                # Get current date for history entry
+                current_date = datetime.now().strftime("%d.%m.%Y")
+
+                # Write to revision history table starting at row 22
+                # A22: Versiune (revizie/version number)
+                self._write_to_cell(ws_history, 'A22', gi.revizie_data if gi.revizie_data else 'V01')
+
+                # B22: Înregistrare (data)
+                self._write_to_cell(ws_history, 'B22', current_date)
+
+                # C22: Modificare (default: "Inițiere document")
+                self._write_to_cell(ws_history, 'C22', 'Inițiere document')
+
+                # D22: Creat de către
+                self._write_to_cell(ws_history, 'D22', gi.elaborat_de)
+
+                # E22: Data
+                self._write_to_cell(ws_history, 'E22', current_date)
+
+                # F22: Aprobat de către
+                self._write_to_cell(ws_history, 'F22', gi.aprobat_de)
+
+                # G22: Data
+                self._write_to_cell(ws_history, 'G22', current_date)
+
+                print(f"Revision history populated on sheet 2: Version {gi.revizie_data}, Date {current_date}")
 
             # Find where "Schimbare referinta" section starts (row 148 in template)
             next_section_row = self._find_next_section_row(ws)
