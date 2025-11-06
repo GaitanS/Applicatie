@@ -1,0 +1,30 @@
+{
+  "general_info": {
+    "product_reference": "90156-727/xxxx",
+    "equipment_number": "1097273",
+    "operation": "Asamblare conductor lumina in praghiile negre",
+    "client": "Volkswagen",
+    "denumire": "OP30.2",
+    "revizie_data": "00/22.10.2025"
+  },
+  "steps": [
+    {
+      "number": 1,
+      "description": "Identificare cutii raft stanga",
+      "key_points": "In partea din stanga a statiei se afla un raft cu 5 cutii, aceste 5 cutii sunt marcate cu culorii va vor ajuta la urmatorii pasi de asamblare.",
+      "image_path": "C:/Users/Silviu/Downloads/Image (30).jpeg",
+      "notes": "",
+      "effect": "Urmatorul proces este afectat"
+    },
+    {
+      "number": 2,
+      "description": "",
+      "key_points": "",
+      "image_path": null,
+      "notes": "",
+      "effect": "Urmatorul proces este afectat"
+    }
+  ],
+  "created_at": "2025-10-27T23:16:58.121871",
+  "version": "1.0"
+}

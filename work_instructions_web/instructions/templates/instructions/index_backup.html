@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generator Instrucțiuni de Lucru</title>
+    <meta name="description" content="Aplicație web pentru crearea instrucțiunilor de lucru cu adnotări pe imagini">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📋</text></svg>">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.0/fabric.min.js"></script>
+    <style>
+        body {
+            background-color: #1e1f2e;
+            color: #e5e7eb;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        /* Main Dashboard Grid */
+        .dashboard-container {
+            display: grid;
+            grid-template-rows: auto 1fr auto;
+            height: 100vh;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            grid-template-rows: 1fr auto;
+            gap: 0;
+            overflow: hidden;
+        }
+
+        /* Left Sidebar */
+        .sidebar {
+            grid-row: 1 / 3;
+            background-color: #252636;
+            border-right: 1px solid #3b3d4f;
+            overflow-y: auto;
+            padding: 16px;
+        }
+
+        .step-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            margin-bottom: 8px;
+            background-color: #2d2f3f;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .step-item:hover {
+            background-color: #3b3d4f;
+        }
+
+        .step-item.active {
+            border-color: #8b5cf6;
+            background-color: #3b3d4f;
+        }
+
+        .step-number {
+            background-color: #8b5cf6;
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .step-item.completed .step-number {
+            background-color: #10b981;
+        }
+
+        .step-thumbnail {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 4px;
+            border: 1px solid #3b3d4f;
+            flex-shrink: 0;
+        }
+
+        .step-thumbnail.empty {
+            background-color: #1e1f2e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6b7280;
+            font-size: 24px;
+        }
+
+        .step-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .step-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #e5e7eb;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .step-status {
+            font-size: 12px;
+            color: #9ca3af;
+        }
+
+        .step-delete {
+            color: #ef4444;
+            cursor: pointer;
+            padding: 4px;
+            flex-shrink: 0;
+        }
+
+        .step-delete:hover {
+            color: #dc2626;
+        }
+
+        /* Center Area */
+        .center-area {
+            background-color: #1e1f2e;
+            overflow-y: auto;
+            padding: 24px;
+        }
+
+        .image-section {
+            background-color: #252636;
+            border: 1px solid #3b3d4f;
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .annotation-toolbar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .toolbar-btn {
+            background-color: #2d2f3f;
+            border: 1px solid #3b3d4f;
+            color: #e5e7eb;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .toolbar-btn:hover {
+            background-color: #3b3d4f;
+        }
+
+        .toolbar-btn.active {
+            background-color: #8b5cf6;
+            border-color: #8b5cf6;
+        }
+
+        .image-display {
+            background-color: #ffffff;
+            border-radius: 4px;
+            padding: 16px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+            overflow: hidden;
+            position: relative;
+            flex: 1;
+            min-height: 0;
+        }
+
+        #annotation-canvas {
+            border: 2px solid #8b5cf6;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .no-image-placeholder {
+            color: #6b7280;
+            font-size: 18px;
+        }
+
+        /* Bottom Section */
+        .bottom-section {
+            grid-column: 2;
+            background-color: #252636;
+            border-top: 1px solid #3b3d4f;
+            padding: 24px;
+            overflow-y: auto;
+            max-height: 300px;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 16px;
+        }
+
+        .detail-field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .detail-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #9ca3af;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .detail-textarea {
+            background-color: #2d2f3f;
+            border: 1px solid #3b3d4f;
+            border-radius: 6px;
+            padding: 12px;
+            color: #e5e7eb;
+            resize: vertical;
+            min-height: 120px;
+            font-family: inherit;
+        }
+
+        .detail-textarea:focus {
+            outline: none;
+            border-color: #8b5cf6;
+        }
+
+        /* Progress and Actions */
+        .footer-section {
+            background-color: #252636;
+            border-top: 1px solid #3b3d4f;
+            padding: 16px 24px;
+        }
+
+        .progress-container {
+            margin-bottom: 16px;
+        }
+
+        .progress-text {
+            font-size: 14px;
+            color: #9ca3af;
+            margin-bottom: 8px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: #2d2f3f;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: #8b5cf6;
+            transition: width 0.3s;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 16px;
+            justify-content: flex-end;
+        }
+
+        .action-btn {
+            padding: 12px 32px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            font-size: 16px;
+        }
+
+        .btn-reset {
+            background-color: #6b7280;
+            color: white;
+        }
+
+        .btn-reset:hover {
+            background-color: #4b5563;
+        }
+
+        .btn-generate {
+            background-color: #8b5cf6;
+            color: white;
+        }
+
+        .btn-generate:hover {
+            background-color: #7c3aed;
+        }
+
+        /* Top Banner */
+        .top-banner {
+            background-color: #252636;
+            border-bottom: 1px solid #3b3d4f;
+            padding: 16px 24px;
+        }
+
+        .general-info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 0;
+        }
+
+        .info-field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-label {
+            font-size: 11px;
+            color: #9ca3af;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .info-input {
+            background-color: #2d2f3f;
+            border: 1px solid #3b3d4f;
+            border-radius: 4px;
+            padding: 8px 12px;
+            color: #e5e7eb;
+            font-size: 14px;
+        }
+
+        .info-input:focus {
+            outline: none;
+            border-color: #8b5cf6;
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #1e1f2e;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #3b3d4f;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4b5563;
+        }
+
+        /* Loading overlay */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(30, 31, 46, 0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #3b3d4f;
+            border-top: 4px solid #8b5cf6;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: #e5e7eb;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        /* Save indicator */
+        .save-indicator {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background-color: #10b981;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+            display: none;
+            align-items: center;
+            gap: 8px;
+            z-index: 1000;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .save-indicator.active {
+            display: flex;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Professional button styling */
+        .btn-primary {
+            background-color: #8b5cf6;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: #7c3aed;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 6px -1px rgba(139, 92, 246, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Top Banner - General Info -->
+        <div class="top-banner">
+            <div class="general-info-grid">
+                <div class="info-field">
+                    <label class="info-label">Referință Produs *</label>
+                    <input type="text" id="product_reference" class="info-input" onchange="saveGeneralInfo()" placeholder="Ex: 90156-727/xxxx">
+                </div>
+                <div class="info-field">
+                    <label class="info-label">Număr Echipament *</label>
+                    <input type="text" id="equipment_number" class="info-input" onchange="saveGeneralInfo()" placeholder="Ex: 1097268">
+                </div>
+                <div class="info-field">
+                    <label class="info-label">Client *</label>
+                    <input type="text" id="client" class="info-input" onchange="saveGeneralInfo()" placeholder="Ex: Volkswagen">
+                </div>
+                <div class="info-field">
+                    <label class="info-label">Denumire *</label>
+                    <input type="text" id="denumire" class="info-input" onchange="saveGeneralInfo()" placeholder="Ex: OP10">
+                </div>
+                <div class="info-field">
+                    <label class="info-label">Operație *</label>
+                    <input type="text" id="operation" class="info-input" onchange="saveGeneralInfo()" placeholder="Ex: Asamblare clema pe carcasa">
+                </div>
+                <div class="info-field">
+                    <label class="info-label">Revizie/Data</label>
+                    <input type="text" id="revizie_data" class="info-input" onchange="saveGeneralInfo()" placeholder="Ex: 00/25.04.2025">
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <!-- Left Sidebar - Steps Navigation -->
+            <div class="sidebar">
+                <h3 style="font-size: 18px; font-weight: 700; color: #8b5cf6; margin-bottom: 16px;">Pași de Lucru</h3>
+                <div id="steps-list"></div>
+                <button onclick="addStep()" style="width: 100%; margin-top: 16px; padding: 12px; background-color: #8b5cf6; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.backgroundColor='#7c3aed'" onmouseout="this.style.backgroundColor='#8b5cf6'">
+                    + Adaugă Pas Nou
+                </button>
+            </div>
+
+            <!-- Center Area - Image & Annotation -->
+            <div class="center-area">
+                <div class="image-section">
+                    <h4 style="font-size: 16px; font-weight: 600; color: #8b5cf6; margin-bottom: 16px;">Imagine Pas</h4>
+
+                    <!-- Annotation Toolbar -->
+                    <div class="annotation-toolbar">
+                        <button onclick="setDrawingMode('select')" id="tool-select" class="toolbar-btn active">
+                            ➤ Select
+                        </button>
+                        <button onclick="setDrawingMode('arrow')" id="tool-arrow" class="toolbar-btn">
+                            ↗ Arrow
+                        </button>
+                        <button onclick="setDrawingMode('rect')" id="tool-rect" class="toolbar-btn">
+                            □ Rectangle
+                        </button>
+                        <button onclick="setDrawingMode('circle')" id="tool-circle" class="toolbar-btn">
+                            ○ Circle
+                        </button>
+                        <button onclick="setDrawingMode('text')" id="tool-text" class="toolbar-btn">
+                            T Text
+                        </button>
+                        <button onclick="setDrawingMode('draw')" id="tool-draw" class="toolbar-btn">
+                            ✎ Free Draw
+                        </button>
+
+                        <div style="display: flex; align-items: center; gap: 8px; margin-left: 16px;">
+                            <label style="font-size: 12px; color: #9ca3af;">Color:</label>
+                            <input type="color" id="stroke-color" value="#ff0000" style="width: 40px; height: 32px; border: 1px solid #3b3d4f; border-radius: 4px; cursor: pointer;">
+                        </div>
+
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <label style="font-size: 12px; color: #9ca3af;">Width:</label>
+                            <input type="range" id="stroke-width" min="1" max="10" value="3" style="width: 100px;">
+                        </div>
+
+                        <button onclick="deleteSelected()" class="toolbar-btn" style="background-color: #ef4444; border-color: #ef4444; margin-left: auto;">
+                            🗑 Delete
+                        </button>
+
+                        <button onclick="rotateCurrentStepImage()" class="toolbar-btn">
+                            ↻ Rotate
+                        </button>
+
+                        <button onclick="deleteCurrentStepImage()" class="toolbar-btn" style="background-color: #ef4444; border-color: #ef4444;">
+                            Remove Image
+                        </button>
+                    </div>
+
+                    <!-- Image Display / Upload Area -->
+                    <div class="image-display" id="image-container">
+                        <div class="no-image-placeholder" id="no-image-message">
+                            Selectează un pas și adaugă o imagine
+                        </div>
+                        <canvas id="annotation-canvas" style="display: none;"></canvas>
+                    </div>
+
+                    <input type="file" id="image-upload" accept="image/*" style="display: none;" onchange="uploadCurrentStepImage()">
+                    <button onclick="document.getElementById('image-upload').click()" style="width: 100%; margin-top: 16px; padding: 12px; background-color: #8b5cf6; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.backgroundColor='#7c3aed'" onmouseout="this.style.backgroundColor='#8b5cf6'">
+                        📁 Selectează Imagine
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bottom Section - Step Details -->
+            <div class="bottom-section">
+                <div class="details-grid">
+                    <div class="detail-field">
+                        <label class="detail-label">PAȘII PRINCIPALI (CE FACEM?) *</label>
+                        <textarea id="step-description" class="detail-textarea" placeholder="Descrierea acțiunii principale..." oninput="updateCurrentStep()"></textarea>
+                    </div>
+                    <div class="detail-field">
+                        <label class="detail-label">PUNCTE CHEIE (CUM FACEM?) *</label>
+                        <textarea id="step-keypoints" class="detail-textarea" placeholder="Puncte importante de reținut..." oninput="updateCurrentStep()"></textarea>
+                    </div>
+                    <div class="detail-field">
+                        <label class="detail-label">EFECTUL NECONFORMITĂȚII *</label>
+                        <textarea id="step-effect" class="detail-textarea" placeholder="Ce se întâmplă dacă nu este făcut corect..." oninput="updateCurrentStep()"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer - Progress & Actions -->
+        <div class="footer-section">
+            <div class="progress-container">
+                <div class="progress-text" id="progress-text">0 din 0 pași completați</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill" style="width: 0%;"></div>
+                </div>
+            </div>
+            <div class="action-buttons">
+                <button onclick="resetWorkInstruction()" class="action-btn btn-reset">
+                    Resetează
+                </button>
+                <button onclick="generateExcel()" class="action-btn btn-generate">
+                    Generează Work Instruction
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // CSRF token helper
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        const csrftoken = getCookie('csrftoken');
+
+        // Global state
+        let currentStepIndex = null;
+        let workInstructionData = null;
+        let fabricCanvas = null;
+        let currentDrawingMode = 'select';
+        let isDrawing = false;
+        let drawingObject = null;
+
+        // Initialize on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            loadWorkInstruction();
+            initializeFabricCanvas();
+        });
+
+        // Initialize Fabric.js canvas with responsive sizing
+        function initializeFabricCanvas() {
+            if (!fabricCanvas) {
+                fabricCanvas = new fabric.Canvas('annotation-canvas', {
+                    preserveObjectStacking: true
+                });
+
+                // Add event listeners
+                fabricCanvas.on('mouse:down', onCanvasMouseDown);
+                fabricCanvas.on('mouse:move', onCanvasMouseMove);
+                fabricCanvas.on('mouse:up', onCanvasMouseUp);
+
+                // Auto-save on object modifications
+                fabricCanvas.on('object:modified', saveCurrentStepAnnotations);
+                fabricCanvas.on('object:added', saveCurrentStepAnnotations);
+                fabricCanvas.on('object:removed', saveCurrentStepAnnotations);
+            }
+
+            // Set initial responsive size
+            resizeCanvas();
+        }
+
+        // Resize canvas to fit container
+        function resizeCanvas() {
+            if (!fabricCanvas) return;
+
+            const container = document.getElementById('image-container');
+            const containerWidth = container.clientWidth - 32; // padding
+            const containerHeight = container.clientHeight - 32;
+
+            // Set canvas dimensions to container size
+            const maxWidth = Math.min(containerWidth, 1200);
+            const maxHeight = Math.min(containerHeight, 800);
+
+            fabricCanvas.setWidth(maxWidth);
+            fabricCanvas.setHeight(maxHeight);
+            fabricCanvas.renderAll();
+        }
+
+        // Window resize handler
+        let resizeTimeout;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(() => {
+                if (fabricCanvas && currentStepIndex !== null) {
+                    const step = workInstructionData.steps[currentStepIndex];
+                    if (step && step.image_path) {
+                        // Reload image with new dimensions
+                        loadStepImage(step);
+                    } else {
+                        resizeCanvas();
+                    }
+                }
+            }, 250);
+        });
+
+        // Load work instruction
+        async function loadWorkInstruction() {
+            try {
+                const response = await fetch('/api/work-instruction/');
+                const result = await response.json();
+
+                if (result.success) {
+                    workInstructionData = result.data;
+
+                    // Load general info
+                    if (workInstructionData.general_info) {
+                        document.getElementById('product_reference').value = workInstructionData.general_info.product_reference || '';
+                        document.getElementById('equipment_number').value = workInstructionData.general_info.equipment_number || '';
+                        document.getElementById('client').value = workInstructionData.general_info.client || '';
+                        document.getElementById('denumire').value = workInstructionData.general_info.denumire || '';
+                        document.getElementById('operation').value = workInstructionData.general_info.operation || '';
+                        document.getElementById('revizie_data').value = workInstructionData.general_info.revizie_data || '';
+                    }
+
+                    // Render steps list
+                    renderStepsList();
+                    updateProgress();
+
+                    // Select first step if available
+                    if (workInstructionData.steps && workInstructionData.steps.length > 0) {
+                        selectStep(0);
+                    }
+                }
+            } catch (error) {
+                console.error('Failed to load work instruction:', error);
+            }
+        }
+
+        // Render steps list in sidebar
+        function renderStepsList() {
+            const container = document.getElementById('steps-list');
+            const steps = workInstructionData.steps || [];
+
+            if (steps.length === 0) {
+                container.innerHTML = '<p style="color: #6b7280; text-align: center; padding: 16px;">Nu există pași. Adaugă primul pas.</p>';
+                return;
+            }
+
+            container.innerHTML = steps.map((step, index) => `
+                <div class="step-item ${index === currentStepIndex ? 'active' : ''} ${step.is_completed ? 'completed' : ''}"
+                     onclick="selectStep(${index})"
+                     id="step-item-${index}">
+                    <div class="step-number">${step.number}</div>
+                    ${step.image_path ?
+                        `<img src="/media/${step.image_path}" class="step-thumbnail" alt="Step ${step.number}">` :
+                        `<div class="step-thumbnail empty">📷</div>`
+                    }
+                    <div class="step-info">
+                        <div class="step-title">${step.description || `Pas ${step.number}`}</div>
+                        <div class="step-status">${step.is_completed ? '✓ Completat' : 'În lucru'}</div>
+                    </div>
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        <input type="checkbox"
+                               ${step.is_completed ? 'checked' : ''}
+                               onclick="toggleStepCompletion(${index}, event)"
+                               style="width: 20px; height: 20px; cursor: pointer;"
+                               title="Marchează ca ${step.is_completed ? 'incomplet' : 'completat'}">
+                        <div class="step-delete" onclick="deleteStepConfirm(${index}, event)">🗑</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Select a step
+        function selectStep(index) {
+            currentStepIndex = index;
+            const step = workInstructionData.steps[index];
+
+            // Update sidebar highlighting
+            document.querySelectorAll('.step-item').forEach((item, i) => {
+                if (i === index) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+
+            // Load step details
+            document.getElementById('step-description').value = step.description || '';
+            document.getElementById('step-keypoints').value = step.key_points || '';
+            document.getElementById('step-effect').value = step.effect || '';
+
+            // Load image
+            loadStepImage(step);
+        }
+
+        // Load step image with proper scaling and annotation loading
+        function loadStepImage(step) {
+            const canvas = document.getElementById('annotation-canvas');
+            const noImageMsg = document.getElementById('no-image-message');
+
+            if (step.image_path) {
+                canvas.style.display = 'block';
+                noImageMsg.style.display = 'none';
+
+                // Load image
+                fabric.Image.fromURL(`/media/${step.image_path}?t=${Date.now()}`, function(img) {
+                    if (!img) {
+                        console.error('Failed to load image');
+                        return;
+                    }
+
+                    // Calculate container size
+                    const container = document.getElementById('image-container');
+                    const maxWidth = container.clientWidth - 64; // padding + border
+                    const maxHeight = container.clientHeight - 64;
+
+                    // Calculate scale to fit image in container while maintaining aspect ratio
+                    const scaleX = maxWidth / img.width;
+                    const scaleY = maxHeight / img.height;
+                    const scale = Math.min(scaleX, scaleY, 1); // Don't scale up, only down
+
+                    // Set canvas size to scaled image dimensions
+                    const canvasWidth = Math.floor(img.width * scale);
+                    const canvasHeight = Math.floor(img.height * scale);
+
+                    fabricCanvas.setWidth(canvasWidth);
+                    fabricCanvas.setHeight(canvasHeight);
+
+                    // Scale image to fit canvas exactly
+                    img.scaleToWidth(canvasWidth);
+                    img.scaleToHeight(canvasHeight);
+                    img.selectable = false;
+                    img.evented = false;
+                    img.hasControls = false;
+                    img.hasBorders = false;
+                    img.lockMovementX = true;
+                    img.lockMovementY = true;
+
+                    // Clear canvas and set background image
+                    fabricCanvas.clear();
+                    fabricCanvas.setBackgroundImage(img, fabricCanvas.renderAll.bind(fabricCanvas), {
+                        originX: 'left',
+                        originY: 'top'
+                    });
+
+                    // Load existing annotations AFTER background is set
+                    if (step.annotations_json && step.annotations_json.trim()) {
+                        try {
+                            const annotationsData = JSON.parse(step.annotations_json);
+                            if (annotationsData && annotationsData.objects) {
+                                // Load only the objects, not the background
+                                annotationsData.objects.forEach(obj => {
+                                    fabric.util.enlivenObjects([obj], function(objects) {
+                                        objects.forEach(function(o) {
+                                            fabricCanvas.add(o);
+                                        });
+                                        fabricCanvas.renderAll();
+                                    });
+                                });
+                            }
+                        } catch (e) {
+                            console.error('Failed to load annotations:', e);
+                        }
+                    }
+
+                    fabricCanvas.renderAll();
+                }, {
+                    crossOrigin: 'anonymous'
+                });
+            } else {
+                canvas.style.display = 'none';
+                noImageMsg.style.display = 'flex';
+                fabricCanvas.clear();
+            }
+        }
+
+        // Save general info
+        async function saveGeneralInfo() {
+            const data = {
+                product_reference: document.getElementById('product_reference').value,
+                equipment_number: document.getElementById('equipment_number').value,
+                client: document.getElementById('client').value,
+                denumire: document.getElementById('denumire').value,
+                operation: document.getElementById('operation').value,
+                revizie_data: document.getElementById('revizie_data').value
+            };
+
+            try {
+                const response = await fetch('/api/general-info/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrftoken
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    workInstructionData.general_info = data;
+                }
+            } catch (error) {
+                console.error('Error saving general info:', error);
+            }
+        }
+
+        // Add step
+        async function addStep() {
+            try {
+                const response = await fetch('/api/steps/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrftoken
+                    }
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    await loadWorkInstruction();
+                    selectStep(workInstructionData.steps.length - 1);
+                }
+            } catch (error) {
+                console.error('Error adding step:', error);
+            }
+        }
+
+        // Auto-save annotations when canvas changes
+        let saveAnnotationsTimeout;
+        async function saveCurrentStepAnnotations() {
+            if (currentStepIndex === null || !fabricCanvas) return;
+
+            // Debounce to avoid too many saves
+            clearTimeout(saveAnnotationsTimeout);
+            saveAnnotationsTimeout = setTimeout(async () => {
+                try {
+                    const canvasJSON = fabricCanvas.toJSON(['selectable', 'evented']);
+                    const annotationsJson = JSON.stringify(canvasJSON);
+
+                    const response = await fetch(`/api/steps/${currentStepIndex}/annotations/`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': csrftoken
+                        },
+                        body: JSON.stringify({ annotations_json: annotationsJson })
+                    });
+
+                    const result = await response.json();
+                    if (result.success) {
+                        // Update local data
+                        if (workInstructionData.steps[currentStepIndex]) {
+                            workInstructionData.steps[currentStepIndex].annotations_json = annotationsJson;
+                        }
+                        showSaveIndicator('✓ Adnotări salvate');
+                    }
+                } catch (error) {
+                    console.error('Error saving annotations:', error);
+                }
+            }, 500); // Wait 500ms after last change before saving
+        }
+
+        // Update current step
+        async function updateCurrentStep() {
+            if (currentStepIndex === null) return;
+
+            const data = {
+                description: document.getElementById('step-description').value,
+                key_points: document.getElementById('step-keypoints').value,
+                effect: document.getElementById('step-effect').value
+            };
+
+            // Auto-save annotations
+            if (fabricCanvas) {
+                const canvasJSON = fabricCanvas.toJSON(['selectable', 'evented']);
+                data.annotations_json = JSON.stringify(canvasJSON);
+            }
+
+            try {
+                const response = await fetch(`/api/steps/${currentStepIndex}/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrftoken
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    workInstructionData.steps[currentStepIndex] = result.step;
+                    renderStepsList();
+                    updateProgress();
+                    showSaveIndicator('✓ Pas salvat');
+                }
+            } catch (error) {
+                console.error('Error updating step:', error);
+            }
+        }
+
+        // Delete step with confirmation
+        function deleteStepConfirm(index, event) {
+            event.stopPropagation();
+            if (!confirm('Sigur doriți să ștergeți acest pas?')) {
+                return;
+            }
+            deleteStep(index);
+        }
+
+        // Delete step
+        async function deleteStep(index) {
+            try {
+                const response = await fetch(`/api/steps/${index}/delete/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': csrftoken
+                    }
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    await loadWorkInstruction();
+                    if (workInstructionData.steps.length > 0) {
+                        selectStep(Math.min(index, workInstructionData.steps.length - 1));
+                    } else {
+                        currentStepIndex = null;
+                    }
+                }
+            } catch (error) {
+                console.error('Error deleting step:', error);
+            }
+        }
+
+        // Toggle step completion status
+        async function toggleStepCompletion(index, event) {
+            event.stopPropagation(); // Prevent step selection when clicking checkbox
+
+            try {
+                const response = await fetch(`/api/steps/${index}/toggle-complete/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrftoken
+                    }
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    // Update local data
+                    workInstructionData.steps = result.steps;
+                    renderStepsList();
+                    updateProgress();
+                }
+            } catch (error) {
+                console.error('Error toggling step completion:', error);
+            }
+        }
+
+        // Upload image for current step
+        async function uploadCurrentStepImage() {
+            if (currentStepIndex === null) {
+                alert('Selectați un pas mai întâi');
+                return;
+            }
+
+            const fileInput = document.getElementById('image-upload');
+            const file = fileInput.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('image', file);
+
+            try {
+                const response = await fetch(`/api/steps/${currentStepIndex}/image/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': csrftoken
+                    },
+                    body: formData
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    await loadWorkInstruction();
+                    selectStep(currentStepIndex);
+                }
+            } catch (error) {
+                console.error('Error uploading image:', error);
+            }
+        }
+
+        // Rotate current step image
+        async function rotateCurrentStepImage() {
+            if (currentStepIndex === null || !workInstructionData.steps[currentStepIndex].image_path) {
+                alert('Nu există imagine de rotit');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/steps/${currentStepIndex}/image/rotate/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': csrftoken
+                    }
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    await loadWorkInstruction();
+                    selectStep(currentStepIndex);
+                }
+            } catch (error) {
+                console.error('Error rotating image:', error);
+            }
+        }
+
+        // Delete current step image
+        async function deleteCurrentStepImage() {
+            if (currentStepIndex === null) return;
+            if (!confirm('Sigur doriți să ștergeți imaginea?')) return;
+
+            try {
+                const response = await fetch(`/api/steps/${currentStepIndex}/image/delete/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': csrftoken
+                    }
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    await loadWorkInstruction();
+                    selectStep(currentStepIndex);
+                }
+            } catch (error) {
+                console.error('Error deleting image:', error);
+            }
+        }
+
+        // Update progress
+        function updateProgress() {
+            const steps = workInstructionData.steps || [];
+            const completed = steps.filter(s => s.is_completed).length;
+            const total = steps.length;
+            const percentage = total > 0 ? (completed / total) * 100 : 0;
+
+            document.getElementById('progress-text').textContent = `${completed} din ${total} pași completați`;
+            document.getElementById('progress-fill').style.width = `${percentage}%`;
+        }
+
+        // Reset work instruction
+        async function resetWorkInstruction() {
+            if (!confirm('Sigur doriți să resetați toate datele? Această acțiune nu poate fi anulată.')) {
+                return;
+            }
+
+            // Clear all fields
+            document.getElementById('product_reference').value = '';
+            document.getElementById('equipment_number').value = '';
+            document.getElementById('client').value = '';
+            document.getElementById('denumire').value = '';
+            document.getElementById('operation').value = '';
+            document.getElementById('revizie_data').value = '';
+
+            await saveGeneralInfo();
+
+            // Delete all steps
+            const steps = workInstructionData.steps || [];
+            for (let i = steps.length - 1; i >= 0; i--) {
+                await deleteStep(i);
+            }
+
+            await loadWorkInstruction();
+        }
+
+        // Generate Excel with loading state
+        async function generateExcel() {
+            const button = event.target;
+            button.disabled = true;
+
+            showLoading('Generare Work Instruction...');
+
+            try {
+                const response = await fetch('/api/generate/', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': csrftoken
+                    }
+                });
+
+                const result = await response.json();
+                hideLoading();
+
+                if (result.success) {
+                    const a = document.createElement('a');
+                    a.href = result.download_url;
+                    a.download = result.filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+
+                    showSaveIndicator('✓ Excel generat cu succes!');
+                } else {
+                    let errorMsg = 'Eroare: ' + result.error;
+                    if (result.validation_errors) {
+                        errorMsg += '\n\nErori de validare:\n' + result.validation_errors.join('\n');
+                    }
+                    alert(errorMsg);
+                }
+            } catch (error) {
+                hideLoading();
+                alert('Eroare de rețea: ' + error.message);
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        // Drawing mode functions
+        function setDrawingMode(mode) {
+            currentDrawingMode = mode;
+
+            document.querySelectorAll('.toolbar-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.getElementById(`tool-${mode}`).classList.add('active');
+
+            if (mode === 'select') {
+                fabricCanvas.isDrawingMode = false;
+                fabricCanvas.selection = true;
+            } else if (mode === 'draw') {
+                fabricCanvas.isDrawingMode = true;
+                fabricCanvas.freeDrawingBrush.width = parseInt(document.getElementById('stroke-width').value);
+                fabricCanvas.freeDrawingBrush.color = document.getElementById('stroke-color').value;
+            } else {
+                fabricCanvas.isDrawingMode = false;
+                fabricCanvas.selection = false;
+            }
+        }
+
+        // Canvas mouse events
+        function onCanvasMouseDown(options) {
+            if (currentDrawingMode === 'select' || currentDrawingMode === 'draw') return;
+
+            isDrawing = true;
+            const pointer = fabricCanvas.getPointer(options.e);
+            const color = document.getElementById('stroke-color').value;
+            const width = parseInt(document.getElementById('stroke-width').value);
+
+            if (currentDrawingMode === 'rect') {
+                drawingObject = new fabric.Rect({
+                    left: pointer.x,
+                    top: pointer.y,
+                    width: 0,
+                    height: 0,
+                    fill: 'transparent',
+                    stroke: color,
+                    strokeWidth: width
+                });
+                fabricCanvas.add(drawingObject);
+            } else if (currentDrawingMode === 'circle') {
+                drawingObject = new fabric.Circle({
+                    left: pointer.x,
+                    top: pointer.y,
+                    radius: 0,
+                    fill: 'transparent',
+                    stroke: color,
+                    strokeWidth: width
+                });
+                fabricCanvas.add(drawingObject);
+            } else if (currentDrawingMode === 'arrow') {
+                drawingObject = {
+                    startX: pointer.x,
+                    startY: pointer.y,
+                    line: null,
+                    triangle: null
+                };
+            } else if (currentDrawingMode === 'text') {
+                const text = prompt('Introduceți textul:');
+                if (text) {
+                    const textObj = new fabric.IText(text, {
+                        left: pointer.x,
+                        top: pointer.y,
+                        fill: color,
+                        fontSize: 20
+                    });
+                    fabricCanvas.add(textObj);
+                }
+                isDrawing = false;
+                updateCurrentStep();
+            }
+        }
+
+        function onCanvasMouseMove(options) {
+            if (!isDrawing) return;
+
+            const pointer = fabricCanvas.getPointer(options.e);
+            const color = document.getElementById('stroke-color').value;
+            const width = parseInt(document.getElementById('stroke-width').value);
+
+            if (currentDrawingMode === 'rect') {
+                drawingObject.set({
+                    width: Math.abs(pointer.x - drawingObject.left),
+                    height: Math.abs(pointer.y - drawingObject.top)
+                });
+                fabricCanvas.renderAll();
+            } else if (currentDrawingMode === 'circle') {
+                const radius = Math.sqrt(
+                    Math.pow(pointer.x - drawingObject.left, 2) +
+                    Math.pow(pointer.y - drawingObject.top, 2)
+                );
+                drawingObject.set({ radius: radius });
+                fabricCanvas.renderAll();
+            } else if (currentDrawingMode === 'arrow' && drawingObject) {
+                if (drawingObject.line) fabricCanvas.remove(drawingObject.line);
+                if (drawingObject.triangle) fabricCanvas.remove(drawingObject.triangle);
+
+                const line = new fabric.Line([drawingObject.startX, drawingObject.startY, pointer.x, pointer.y], {
+                    stroke: color,
+                    strokeWidth: width
+                });
+                fabricCanvas.add(line);
+                drawingObject.line = line;
+
+                const angle = Math.atan2(pointer.y - drawingObject.startY, pointer.x - drawingObject.startX);
+                const headlen = 15;
+                const triangle = new fabric.Triangle({
+                    left: pointer.x,
+                    top: pointer.y,
+                    width: headlen,
+                    height: headlen,
+                    fill: color,
+                    angle: (angle * 180 / Math.PI) + 90
+                });
+                fabricCanvas.add(triangle);
+                drawingObject.triangle = triangle;
+
+                fabricCanvas.renderAll();
+            }
+        }
+
+        function onCanvasMouseUp(options) {
+            if (!isDrawing) return;
+            isDrawing = false;
+
+            if (currentDrawingMode === 'arrow' && drawingObject && drawingObject.line) {
+                const group = new fabric.Group([drawingObject.line, drawingObject.triangle]);
+                fabricCanvas.remove(drawingObject.line);
+                fabricCanvas.remove(drawingObject.triangle);
+                fabricCanvas.add(group);
+            }
+
+            drawingObject = null;
+            updateCurrentStep();
+        }
+
+        // Delete selected annotation
+        function deleteSelected() {
+            const activeObject = fabricCanvas.getActiveObject();
+            if (activeObject) {
+                fabricCanvas.remove(activeObject);
+                updateCurrentStep();
+            }
+        }
+
+        // Show loading overlay
+        function showLoading(message = 'Se încarcă...') {
+            const overlay = document.getElementById('loading-overlay');
+            const text = document.getElementById('loading-text');
+            text.textContent = message;
+            overlay.classList.add('active');
+        }
+
+        // Hide loading overlay
+        function hideLoading() {
+            const overlay = document.getElementById('loading-overlay');
+            overlay.classList.remove('active');
+        }
+
+        // Show save indicator
+        let saveIndicatorTimeout;
+        function showSaveIndicator(message = '✓ Salvat') {
+            const indicator = document.getElementById('save-indicator');
+            const text = document.getElementById('save-indicator-text');
+            text.textContent = message;
+            indicator.classList.add('active');
+
+            clearTimeout(saveIndicatorTimeout);
+            saveIndicatorTimeout = setTimeout(() => {
+                indicator.classList.remove('active');
+            }, 2000);
+        }
+    </script>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="loading-spinner"></div>
+        <div id="loading-text" class="loading-text">Se încarcă...</div>
+    </div>
+
+    <!-- Save Indicator -->
+    <div id="save-indicator" class="save-indicator">
+        <span id="save-indicator-text">✓ Salvat</span>
+    </div>
+</body>
+</html>

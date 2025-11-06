@@ -1,0 +1,86 @@
+{
+  "general_info": {
+    "product_reference": "90156-727/xxxx",
+    "equipment_number": "1097273",
+    "operation": "Asamblare ghidaje lumina in parghii",
+    "client": "Volkswagen",
+    "denumire": "OP30.2",
+    "revizie_data": "00/22.10.2025"
+  },
+  "steps": [
+    {
+      "number": 1,
+      "description": "Identificare cutii raft stanga",
+      "key_points": "In partea din stanga a statiei se afla un raft cu 5 cutii, aceste 5 cutii sunt marcate cu culorii va vor ajuta la urmatorii pasi de asamblare.",
+      "image_path": "C:/Users/Silviu/Downloads/Image (30).jpeg",
+      "notes": "",
+      "effect": "Urmatorul proces este afectat"
+    },
+    {
+      "number": 2,
+      "description": "Identificare cutii banc de lucru",
+      "key_points": "Pe statie sunt amplasate 4 cutii cu 4 culorii asociate cu culoriile de pe cutiile din stanga si de pe purtator.",
+      "image_path": "C:/Users/Silviu/Downloads/Image (28).jpeg",
+      "notes": "",
+      "effect": "Urmatorul proces este afectat"
+    },
+    {
+      "number": 3,
+      "description": "Preluare purtator",
+      "key_points": "Se ia un purtator de pe raftul din partea dreapta a statiei , se va lua cu ambele mainii de manerele metalice.",
+      "image_path": "C:/Users/Silviu/Downloads/Image (25).jpeg",
+      "notes": "",
+      "effect": "Urmatorul proces este afectat"
+    },
+    {
+      "number": 4,
+      "description": "Plasare pe statie",
+      "key_points": "Se pune purtatorul pe statie pe pinii de ghidaj, orientarea purtatorului sa fie ca si in poza.",
+      "image_path": "C:/Users/Silviu/Downloads/Image (24).jpeg",
+      "notes": "",
+      "effect": "Urmatorul proces este afectat"
+    },
+    {
+      "number": 5,
+      "description": "Preluare componente nivel 1",
+      "key_points": "Se vor lua doua componente din cutiile din partea stanga, una din cutia din stanga si una din cutia din dreapta de pe primul nivel de pe raft.",
+      "image_path": "C:/Users/Silviu/Downloads/Image (23).jpeg",
+      "notes": "",
+      "effect": "Urmatorul proces este afectat"
+    },
+    {
+      "number": 6,
+      "description": "Inserare componente de pe nivel 1",
+      "key_points": "Se vor introduce componentele in locatiile din purtatori care sunt cu culoare de pe cutia din care a fost preluata componenta, in acest caz protocaliu cu alb. Componenta se poate intorduce intr-un singur mod si se aseaza foarte usor daca este inserata cum trebuie daca nu trebuie rotita 180 de grade si reintrodusa.",
+      "image_path": "C:/Users/Silviu/Downloads/Image (22).jpeg",
+      "notes": "",
+      "effect": "Urmatorul proces este afectat"
+    },
+    {
+      "number": 7,
+      "description": "Preluare componetne nivel 2",
+      "key_points": "Se vor prelua apoi de pe nivelul 2 de pe raftul din stanga  , dar in acest caz se vor prelua 3 componente din cutia din stanga si 3 din cutia din drepata.",
+      "image_path": "C:/Users/Silviu/Downloads/Image (21).jpeg",
+      "notes": "",
+      "effect": "Urmatorul proces este afectat"
+    },
+    {
+      "number": 8,
+      "description": "Inserare componente in purtator",
+      "key_points": "Se vor introduce componetele din nou conform culorii de pe cutia din stanga in locatia corespunzatoare culorii de pe purtator.",
+      "image_path": "C:/Users/Silviu/Downloads/Image (20).jpeg",
+      "notes": "",
+      "effect": "Urmatorul proces este afectat"
+    },
+    {
+      "number": 9,
+      "description": "Preliare componenta nivel 3",
+      "key_points": "Se va prelua si ultima parghie si se va plasa in mijlocul purtatorului.",
+      "image_path": "C:/Users/Silviu/Downloads/Image (18).jpeg",
+      "notes": "",
+      "effect": "Urmatorul proces este afectat"
+    }
+  ],
+  "created_at": "2025-10-27T23:16:58.121871",
+  "version": "1.0"
+}
