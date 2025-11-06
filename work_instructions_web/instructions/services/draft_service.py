@@ -5,7 +5,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Optional
 
-from ..models.work_instruction import WorkInstruction, GeneralInfo, Step
+from ..work_instruction import WorkInstruction, GeneralInfo, Step
 
 
 class DraftService:
