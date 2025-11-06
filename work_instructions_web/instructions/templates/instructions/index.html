@@ -2025,7 +2025,8 @@
                         <h3><i class="fas fa-keyboard"></i> Scurtături Tastatură</h3>
                         <ul>
                             <li><i class="fas fa-circle"></i> <span><strong>Delete:</strong> Șterge elementul selectat</span></li>
-                            <li><i class="fas fa-circle"></i> <span><strong>Ctrl + Z:</strong> Anulează ultima acțiune</span></li>
+                            <li><i class="fas fa-circle"></i> <span><strong>Ctrl + Z:</strong> Anulează ultima acțiune (Undo)</span></li>
+                            <li><i class="fas fa-circle"></i> <span><strong>Ctrl + Y:</strong> Refă acțiunea anulată (Redo)</span></li>
                             <li><i class="fas fa-circle"></i> <span><strong>Ctrl + Plus/Minus:</strong> Zoom in/out</span></li>
                         </ul>
                     </div>
@@ -2963,6 +2964,15 @@
                     }
                 }
 
+                // Undo/Redo shortcuts
+                if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 'z' || e.key === 'Z')) {
+                    undo();
+                    e.preventDefault();
+                } else if ((e.ctrlKey || e.metaKey) && (e.key === 'y' || e.key === 'Y' || (e.shiftKey && (e.key === 'z' || e.key === 'Z')))) {
+                    redo();
+                    e.preventDefault();
+                }
+
                 // Zoom shortcuts
                 if (e.ctrlKey || e.metaKey) {
                     if (e.key === '=' || e.key === '+') {
@@ -3655,7 +3665,12 @@
             if (errors && errors.length > 0) {
                 errors.forEach(error => {
                     const li = document.createElement('li');
-                    li.innerHTML = `<i class="fas fa-circle-exclamation"></i><span>${error}</span>`;
+                    const icon = document.createElement('i');
+                    icon.className = 'fas fa-circle-exclamation';
+                    const span = document.createElement('span');
+                    span.textContent = error;  // Use textContent to properly display special characters
+                    li.appendChild(icon);
+                    li.appendChild(span);
                     listEl.appendChild(li);
                 });
                 listEl.style.display = 'block';
